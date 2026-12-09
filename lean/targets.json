@@ -9,5 +9,34 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-062401-1EF0-PetrovScottFibonacciMultiplicityDominance",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For each integer $n\\ge 1$, let $YF_n$ be the words in the letters $1,2$ whose letter sum is $n$. Index both rows and columns of $\\mathbf N_n=(N_{u,v})_{u,v\\in YF_n}$ in descending lexicographic order, as in Figure 8. Let $h(w)$ count the letters $2$ in $w$.\n\nShow that $\\mathbf N_n$ is upper triangular for every $n\\ge 1$. For every $u=u_1\\cdots u_r$ and $v=v_1\\cdots v_s$ in $YF_n$ with $N_{u,v}\\ne 0$, also show that $h(u)=h(v)$ and\n$$\\sum_{i=1}^{k}u_i\\ge \\sum_{i=1}^{k}v_i\\qquad (1\\le k\\le\\min(r,s)).$$",
+          "title": "Petrov–Scott Conjecture 8.22 on the Fibonacci multiplicity matrix (printed split)",
+          "value": "The conjecture locates possible nonzero Stieltjes moment multiplicities in the Fibonacci dominance order and within a fixed number of twos, at every weight."
+        },
+        "zh": {
+          "statement": "对每个整数 $n\\ge 1$，记 $YF_n$ 为字母取自 $1,2$ 且字母之和为 $n$ 的词的集合。按图 8 的降字典序排列矩阵 $\\mathbf N_n=(N_{u,v})_{u,v\\in YF_n}$ 的行和列。记 $h(w)$ 为词 $w$ 中字母 $2$ 的个数。\n\n证明对每个 $n\\ge 1$，矩阵 $\\mathbf N_n$ 都是上三角矩阵。并证明对于每一对 $u=u_1\\cdots u_r$ 和 $v=v_1\\cdots v_s$，只要 $u,v\\in YF_n$ 且 $N_{u,v}\\ne 0$，就有 $h(u)=h(v)$，且\n$$\\sum_{i=1}^{k}u_i\\ge \\sum_{i=1}^{k}v_i\\qquad (1\\le k\\le\\min(r,s)).$$",
+          "title": "Petrov–Scott 的斐波那契重数矩阵猜想 8.22（印刷版拆分公式）",
+          "value": "这一猜想在任意权重下，将可能的非零 Stieltjes 矩重数限制在满足斐波那契词支配关系且字母 2 个数相同的位置上。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Leonid Petrov",
+          "Jeanne Scott"
+        ],
+        "locator": "arXiv:2412.21126v2, §8.5, p. 47, Definition 8.21 and Conjecture 8.22. See §8.1 and Eq. (8.1) for the statistics, Definitions 8.10 and 8.12–8.13 for the split words, and Definition 8.16 and Corollary 8.20 for the counts.",
+        "path": "README.md",
+        "prior_credit": "Petrov and Scott posed Conjecture 8.22. TrureTuring proves upper triangularity, prefix dominance and equal counts of 2 for every nonzero entry of the printed fixed-weight matrix in D5.S3.Combinatorics.YoungFibonacci.PetrovScottMultiplicityDominance.result at commit 837f9c718ae0607cf45876459311ba4677717d22. The proof covers the matrix with the printed split formula. The variant that restores weight in the odd-length cases and yields Figure 8 falls outside that theorem.",
+        "revision": "7705043d3d8f41647dcaa0b280bfeea735bccff1",
+        "sha256": "a41f045e840656277b22555c43482dcb33e1e79cf8ddbbe120bd121e4b4385e4"
+      },
+      "state": "preparing",
+      "target_digest": "a2eaef6ecdeed6fd2522e2f949515faf573c6e034dbb80e4dbf1d523b444c479"
+    }
+  }
 }
