@@ -1,0 +1,124 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For each integer $n\\ge 1$, let $YF_n$ be the words in the letters $1,2$ whose letter sum is $n$.",
+      "id": "fixed-weight-words",
+      "lean_fragment": "def YF (n : ℕ) (w : List ℕ) : Prop :=\n  (∀ a : ℕ, a ∈ w → a = 1 ∨ a = 2) ∧ w.sum = n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Here $\\operatorname{Fib}$ is the inverse of the ribbon row-length map.",
+      "id": "ribbon-inverse",
+      "lean_fragment": "def Fib (c : List ℕ) : List ℕ :=\n  if c.length ≤ 1 then List.replicate (c.headD 0) 1\n  else List.replicate (c.headD 0 - 1) 1 ++\n    (List.range (c.length - 1)).flatMap (fun j =>\n      [2] ++ List.replicate (c[j+1]! - (if j+2 = c.length then 1 else 2)) 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the printed formula in Definition 8.12. For odd composition lengths $m\\ge5$, that formula omits the last part in the sum for the first coordinate of $B(\\kappa)$, so the split can give $v(\\kappa)$ of smaller weight. Such compositions do not contribute an entry indexed by $YF_n\\times YF_n$.",
+      "id": "printed-split",
+      "lean_fragment": "def splitA (k : List ℕ) : List ℕ :=\n  let m := k.length\n  let p := m / 2\n  if m ≤ 2 then k\n  else if m = 3 then [k[0]!, k[1]! + k[2]!]\n  else [k[0]!] ++\n    (List.range (p-1)).map (fun j => k[2*j+1]! + k[2*j+2]!) ++\n    [if m % 2 = 0 then k[2*p-1]! else k[2*p-1]! + k[2*p]!]\n\n/-- Definition 8.12, B, literally: the sum has exactly p odd-indexed parts.\nFor positive parts, (1+sum)-p equals the printed integer expression 1-p+sum. -/\ndef splitB (k : List ℕ) : List ℕ :=\n  let m := k.length\n  let p := m / 2\n  if m ≤ 2 then k\n  else if m = 3 then [k[0]! + k[2]!, k[1]!]\n  else [1 + ((List.range p).map (fun j => k[2*j]!)).sum - p] ++\n    (List.range (p-1)).map (fun j => 1 + k[2*j+1]!) ++ [k[2*p-1]!]",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "As in Eq. (8.1), $\\ell_k$ counts positions with $k$ active arcs, and $g_k$ counts positions with a block predecessor of rank $k$ among the active left endpoints in increasing order. An arc $(a,b)$ joins consecutive elements of a block and is active at $i$ when $a<i\\le b$.",
+      "id": "partition-arcs-and-statistics",
+      "lean_fragment": "def Arc {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n)))\n    (a b : Fin n) : Prop :=\n  a < b ∧ ∃ block ∈ pi.parts, a ∈ block ∧ b ∈ block ∧\n    ∀ c ∈ block, ¬ (a < c ∧ c < b)\n\n/-- Source noncrossing: no pair of arcs with interleaved endpoints. -/\ndef IsNoncrossing {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) : Prop :=\n  ∀ a b c d : Fin n, Arc pi a b → Arc pi c d → ¬ (a < c ∧ c < b ∧ b < d)\n\n/-- Active arcs immediately before i, represented by their left endpoints. -/\nnoncomputable def Gamma {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n)))\n    (i : Fin n) : Finset (Fin n) :=\n  Finset.univ.filter (fun a => ∃ b : Fin n, Arc pi a b ∧ a < i ∧ i ≤ b)\n\n/-- Position, starting at one, of i's predecessor in the increasing active set.\nThe value is zero when i has no predecessor; g uses only non-first elements. -/\nnoncomputable def gamma {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n)))\n    (i : Fin n) : ℕ :=\n  ((Gamma pi i).filter (fun a => ∃ b : Fin n, Arc pi b i ∧ a ≤ b)).card\n\n/-- Equation (8.1), ell_k. -/\nnoncomputable def ell {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) (k : ℕ) : ℕ :=\n  (Finset.univ.filter (fun i : Fin n => (Gamma pi i).card = k)).card\n\n/-- Equation (8.1), g_k: closers or transients whose predecessor has rank k. -/\nnoncomputable def g {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) (k : ℕ) : ℕ :=\n  (Finset.univ.filter (fun i : Fin n =>\n    (∃ a : Fin n, Arc pi a i) ∧ gamma pi i = k)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $N(\\kappa)$ count noncrossing partitions $\\pi$ of $\\{1,\\ldots,n\\}$ with $z(\\pi)=\\kappa$. The list $z(\\pi)$ is $\\ell_0,g_1,\\ell_1-g_1,\\ldots,g_p,\\ell_p-g_p$, with the final term dropped if it is zero.",
+      "id": "composition-and-multiplicity",
+      "lean_fragment": "noncomputable def peak {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) : ℕ :=\n  Finset.univ.sup (fun i : Fin n => (Gamma pi i).card)\n\n/-- Definition 8.16, with precisely the optional final zero deleted. -/\nnoncomputable def z {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) : List ℕ :=\n  let p := peak pi\n  let zs := ell pi 0 :: (List.range p).flatMap (fun j =>\n    [g pi (j+1), ell pi (j+1) - g pi (j+1)])\n  if ell pi p = g pi p then zs.dropLast else zs\n\n/-- Corollary 8.20: count the noncrossing partitions with composition k. -/\nnoncomputable def multiplicity (n : ℕ) (k : List ℕ) : ℕ :=\n  (Finset.univ.filter (fun pi : Finpartition (Finset.univ : Finset (Fin n)) =>\n    IsNoncrossing pi ∧ z pi = k)).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For indices $u,v\\in YF_n$, set $N_{u,v}=N(\\kappa)$ if some composition $\\kappa$ of $n$ gives $(u(\\kappa),v(\\kappa))=(u,v)$, and set it to zero otherwise.",
+      "id": "matrix-entry",
+      "lean_fragment": "noncomputable def matrixEntry (n : ℕ) (u v : List ℕ) : ℕ :=\n  if h : ∃ k : Composition n, u = Fib (splitA k.blocks) ∧ v = Fib (splitB k.blocks)\n  then multiplicity n (Classical.choose h).blocks\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that $\\mathbf N_n$ is upper triangular for every $n\\ge 1$.",
+      "id": "upper-triangularity",
+      "lean_fragment": "(List.Lex (fun a b : ℕ => b < a) v u → matrixEntry n u v = 0) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\\sum_{i=1}^{k}u_i\\ge \\sum_{i=1}^{k}v_i\\qquad (1\\le k\\le\\min(r,s)).$$",
+      "id": "prefix-dominance",
+      "lean_fragment": "def Dominates (u v : List ℕ) : Prop :=\n  ∀ k : ℕ, 1 ≤ k → k ≤ min u.length v.length → (v.take k).sum ≤ (u.take k).sum",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every $u=u_1\\cdots u_r$ and $v=v_1\\cdots v_s$ in $YF_n$ with $N_{u,v}\\ne 0$, also show that $h(u)=h(v)$ and\n$$\\sum_{i=1}^{k}u_i\\ge \\sum_{i=1}^{k}v_i\\qquad (1\\le k\\le\\min(r,s)).$$",
+      "id": "equal-total-hike",
+      "lean_fragment": "(matrixEntry n u v ≠ 0 → Dominates u v ∧ hike u = hike v)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-7705043d3d8f41647dcaa0b280bfeea735bccff1",
+  "reading": {
+    "en": {
+      "contribution": "The target formalizes upper triangularity, prefix dominance, and equal total hike for nonzero entries in the fixed-weight matrix using the printed split. Odd-length compositions of length at least five have a column word of smaller weight under this formula.",
+      "credit": "Leonid Petrov and Jeanne Scott pose Conjecture 8.22 in arXiv:2412.21126v2, pp. 47 and 85. TrureTuring proves the printed-split target with PetrovScottMultiplicityDominance.result at commit 837f9c718ae0607cf45876459311ba4677717d22.",
+      "motivation": "The Stieltjes moment expansion of Petrov and Scott assigns integer multiplicities to pairs of Young–Fibonacci words. Conjecture 8.22 gives structural restrictions on the support of the multiplicity matrix at every rank.",
+      "statement": "For each integer $n\\ge 1$, let $YF_n$ be the words in the letters $1,2$ whose letter sum is $n$. Index both rows and columns of $\\mathbf N_n=(N_{u,v})_{u,v\\in YF_n}$ in descending lexicographic order, as in Figure 8. Let $h(w)$ count the letters $2$ in $w$.\n\nShow that $\\mathbf N_n$ is upper triangular for every $n\\ge 1$. For every $u=u_1\\cdots u_r$ and $v=v_1\\cdots v_s$ in $YF_n$ with $N_{u,v}\\ne 0$, also show that $h(u)=h(v)$ and\n$$\\sum_{i=1}^{k}u_i\\ge \\sum_{i=1}^{k}v_i\\qquad (1\\le k\\le\\min(r,s)).$$",
+      "title": "Petrov–Scott Conjecture 8.22 on the Fibonacci multiplicity matrix (printed split)"
+    },
+    "zh": {
+      "contribution": "目标形式化印刷拆分下同权矩阵的上三角性，以及非零项的前缀支配和字母 2 总数相等。奇数长度至少为五的分拆按印刷公式给出权重更小的列词。",
+      "credit": "Leonid Petrov 与 Jeanne Scott 在 arXiv:2412.21126v2 第 47 页提出猜想 8.22，并在第 85 页重述。TrureTuring 的固定提交 837f9c718ae0607cf45876459311ba4677717d22 中，PetrovScottMultiplicityDominance.result 证明了印刷拆分目标。",
+      "motivation": "Petrov 与 Scott 的 Stieltjes 矩展开按 Young–Fibonacci 词对组织整数重数。猜想 8.22 限制任意权重下重数矩阵的非零位置。",
+      "statement": "对每个整数 $n\\ge 1$，记 $YF_n$ 为字母取自 $1,2$ 且字母之和为 $n$ 的词的集合。按图 8 的降字典序排列矩阵 $\\mathbf N_n=(N_{u,v})_{u,v\\in YF_n}$ 的行和列。记 $h(w)$ 为词 $w$ 中字母 $2$ 的个数。\n\n证明对每个 $n\\ge 1$，矩阵 $\\mathbf N_n$ 都是上三角矩阵。并证明对于每一对 $u=u_1\\cdots u_r$ 和 $v=v_1\\cdots v_s$，只要 $u,v\\in YF_n$ 且 $N_{u,v}\\ne 0$，就有 $h(u)=h(v)$，且\n$$\\sum_{i=1}^{k}u_i\\ge \\sum_{i=1}^{k}v_i\\qquad (1\\le k\\le\\min(r,s)).$$",
+      "title": "Petrov–Scott 的斐波那契重数矩阵猜想 8.22（印刷版拆分公式）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-062401-1EF0-PetrovScottFibonacciMultiplicityDominance",
+  "review_scope": {
+    "boundary_cases": "The n=1 matrix has a single entry. A one-row ribbon yields an all-ones word. The explicit m=3 split preserves weight, and odd lengths m≥5 lose the final part from B.",
+    "correspondence": {
+      "conclusion": "The fixed-weight matrix is upper triangular with indices in descending lexicographic order. Each nonzero entry has row prefix sums at least the column prefix sums and equal total counts of 2.",
+      "correspondence": "The fixed README, bilingual publication, and Target.lean agree on the source scope. Fin n shifts labels by one, positive composition parts implement the displayed split arithmetic, and List.take yields each common prefix.",
+      "definitions": "Eq. (8.1), Definitions 8.10, 8.12–8.13, 8.16 and 8.21, and Corollary 8.20 give the rank statistics, split words, composition from a partition, and integer matrix entry.",
+      "hypotheses": "The domain is every positive n and two {1,2}-words of weight n. The support condition is N_{u,v} nonzero and the matrix uses the split printed in Definition 8.12.",
+      "reviewer": "site-review-7HSB_2UfsZdwefjyvlKEipgPRfYE_8jWl5cG6EIAnp8",
+      "scope": "The title and assumptions limit the registration to the literal printed formula with both indices of weight n. The omitted odd-length term in B is needed to preserve weight in the Figure 8 matrix. Its all-rank formalization and Problem 8.23 are separate.",
+      "source_statement": "Leonid Petrov and Jeanne Scott, arXiv:2412.21126v2 dated 14 August 2025, Conjecture 8.22 and Definition 8.21 on p. 47, with the printed split in Definition 8.12 on p. 43."
+    },
+    "dependencies": "Mathlib Composition and Finpartition supply finite objects. The exact target and adapter were compiled with the TrureTuring declaration result and its dependencies at the pinned commit.",
+    "domains": "Finite words over digits 1 and 2, positive integer ranks and composition parts, and set partitions of n positions ordered from left to right.",
+    "nonvacuity": "The partition with block {1,3} and singleton {2} realizes κ=(1,1,1), giving the supported off-diagonal pair u=21 and v=12 of weight 3.",
+    "preparer": "site-publication-7705043d3d8f41647dcaa0b280bfeea735bccff1",
+    "reviewer": "site-review-7HSB_2UfsZdwefjyvlKEipgPRfYE_8jWl5cG6EIAnp8",
+    "source_sha256": "a41f045e840656277b22555c43482dcb33e1e79cf8ddbbe120bd121e4b4385e4",
+    "target_digest": "a2eaef6ecdeed6fd2522e2f949515faf573c6e034dbb80e4dbf1d523b444c479"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Leonid Petrov",
+      "Jeanne Scott"
+    ],
+    "locator": "arXiv:2412.21126v2, §8.5, p. 47, Definition 8.21 and Conjecture 8.22. See §8.1 and Eq. (8.1) for the statistics, Definitions 8.10 and 8.12–8.13 for the split words, and Definition 8.16 and Corollary 8.20 for the counts.",
+    "path": "README.md",
+    "prior_credit": "Petrov and Scott posed Conjecture 8.22. TrureTuring proves upper triangularity, prefix dominance and equal counts of 2 for every nonzero entry of the printed fixed-weight matrix in D5.S3.Combinatorics.YoungFibonacci.PetrovScottMultiplicityDominance.result at commit 837f9c718ae0607cf45876459311ba4677717d22. The proof covers the matrix with the printed split formula. The variant that restores weight in the odd-length cases and yields Figure 8 falls outside that theorem.",
+    "revision": "7705043d3d8f41647dcaa0b280bfeea735bccff1",
+    "sha256": "a41f045e840656277b22555c43482dcb33e1e79cf8ddbbe120bd121e4b4385e4"
+  },
+  "source_digest": "a41f045e840656277b22555c43482dcb33e1e79cf8ddbbe120bd121e4b4385e4",
+  "sources": {
+    "README.md": {
+      "sha256": "a41f045e840656277b22555c43482dcb33e1e79cf8ddbbe120bd121e4b4385e4"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Combinatorics.Enumerative.Composition\nimport Mathlib.Order.Partition.Finpartition\n\nopen scoped Classical\n\n/-- The source's words of weight n, using its existing List Nat carrier. -/\ndef YF (n : ℕ) (w : List ℕ) : Prop :=\n  (∀ a : ℕ, a ∈ w → a = 1 ∨ a = 2) ∧ w.sum = n\n\n/-- The source's total hike. -/\ndef hike (w : List ℕ) : ℕ := w.count 2\n\n/-- Inverse of the ribbon-row composition on its stated domain.\nThe one-row ribbon is the all-ones word; interior rows contribute a-2 ones. -/\ndef Fib (c : List ℕ) : List ℕ :=\n  if c.length ≤ 1 then List.replicate (c.headD 0) 1\n  else List.replicate (c.headD 0 - 1) 1 ++\n    (List.range (c.length - 1)).flatMap (fun j =>\n      [2] ++ List.replicate (c[j+1]! - (if j+2 = c.length then 1 else 2)) 1)\n\n/-- Definition 8.12, A, with one-based source coordinates shifted in the list. -/\ndef splitA (k : List ℕ) : List ℕ :=\n  let m := k.length\n  let p := m / 2\n  if m ≤ 2 then k\n  else if m = 3 then [k[0]!, k[1]! + k[2]!]\n  else [k[0]!] ++\n    (List.range (p-1)).map (fun j => k[2*j+1]! + k[2*j+2]!) ++\n    [if m % 2 = 0 then k[2*p-1]! else k[2*p-1]! + k[2*p]!]\n\n/-- Definition 8.12, B, literally: the sum has exactly p odd-indexed parts.\nFor positive parts, (1+sum)-p equals the printed integer expression 1-p+sum. -/\ndef splitB (k : List ℕ) : List ℕ :=\n  let m := k.length\n  let p := m / 2\n  if m ≤ 2 then k\n  else if m = 3 then [k[0]! + k[2]!, k[1]!]\n  else [1 + ((List.range p).map (fun j => k[2*j]!)).sum - p] ++\n    (List.range (p-1)).map (fun j => 1 + k[2*j+1]!) ++ [k[2*p-1]!]\n\n/-- Consecutive elements of a block, hence an arc in the source drawing. -/\ndef Arc {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n)))\n    (a b : Fin n) : Prop :=\n  a < b ∧ ∃ block ∈ pi.parts, a ∈ block ∧ b ∈ block ∧\n    ∀ c ∈ block, ¬ (a < c ∧ c < b)\n\n/-- Source noncrossing: no pair of arcs with interleaved endpoints. -/\ndef IsNoncrossing {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) : Prop :=\n  ∀ a b c d : Fin n, Arc pi a b → Arc pi c d → ¬ (a < c ∧ c < b ∧ b < d)\n\n/-- Active arcs immediately before i, represented by their left endpoints. -/\nnoncomputable def Gamma {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n)))\n    (i : Fin n) : Finset (Fin n) :=\n  Finset.univ.filter (fun a => ∃ b : Fin n, Arc pi a b ∧ a < i ∧ i ≤ b)\n\n/-- Position, starting at one, of i's predecessor in the increasing active set.\nThe value is zero when i has no predecessor; g uses only non-first elements. -/\nnoncomputable def gamma {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n)))\n    (i : Fin n) : ℕ :=\n  ((Gamma pi i).filter (fun a => ∃ b : Fin n, Arc pi b i ∧ a ≤ b)).card\n\n/-- Equation (8.1), ell_k. -/\nnoncomputable def ell {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) (k : ℕ) : ℕ :=\n  (Finset.univ.filter (fun i : Fin n => (Gamma pi i).card = k)).card\n\n/-- Equation (8.1), g_k: closers or transients whose predecessor has rank k. -/\nnoncomputable def g {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) (k : ℕ) : ℕ :=\n  (Finset.univ.filter (fun i : Fin n =>\n    (∃ a : Fin n, Arc pi a i) ∧ gamma pi i = k)).card\n\n/-- Maximum occupied level; n>=1 in the claim. -/\nnoncomputable def peak {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) : ℕ :=\n  Finset.univ.sup (fun i : Fin n => (Gamma pi i).card)\n\n/-- Definition 8.16, with precisely the optional final zero deleted. -/\nnoncomputable def z {n : ℕ} (pi : Finpartition (Finset.univ : Finset (Fin n))) : List ℕ :=\n  let p := peak pi\n  let zs := ell pi 0 :: (List.range p).flatMap (fun j =>\n    [g pi (j+1), ell pi (j+1) - g pi (j+1)])\n  if ell pi p = g pi p then zs.dropLast else zs\n\n/-- Corollary 8.20: count the noncrossing partitions with composition k. -/\nnoncomputable def multiplicity (n : ℕ) (k : List ℕ) : ℕ :=\n  (Finset.univ.filter (fun pi : Finpartition (Finset.univ : Finset (Fin n)) =>\n    IsNoncrossing pi ∧ z pi = k)).card\n\n/-- Definition 8.21: the unique matching composition, or zero.\nThe row and column indices of the matrix both have weight n. -/\nnoncomputable def matrixEntry (n : ℕ) (u v : List ℕ) : ℕ :=\n  if h : ∃ k : Composition n, u = Fib (splitA k.blocks) ∧ v = Fib (splitB k.blocks)\n  then multiplicity n (Classical.choose h).blocks\n  else 0\n\n/-- The cited dominance order, including every common nonempty prefix. -/\ndef Dominates (u v : List ℕ) : Prop :=\n  ∀ k : ℕ, 1 ≤ k → k ≤ min u.length v.length → (v.take k).sum ≤ (u.take k).sum\n\n/-- Conjecture 8.22, both sentences. The first conjunct is upper triangularity\nin the descending lexicographic ordering displayed in Figure 8. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ u : List ℕ, ∀ v : List ℕ, YF n u → YF n v →\n    (List.Lex (fun a b : ℕ => b < a) v u → matrixEntry n u v = 0) ∧\n    (matrixEntry n u v ≠ 0 → Dominates u v ∧ hike u = hike v)\n",
+    "state": "preparing",
+    "target_digest": "a2eaef6ecdeed6fd2522e2f949515faf573c6e034dbb80e4dbf1d523b444c479"
+  },
+  "target_id": "proposition"
+}

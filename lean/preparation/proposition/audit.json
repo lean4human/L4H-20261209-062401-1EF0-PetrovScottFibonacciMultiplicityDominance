@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "At n=1 the sole admissible word is [1]. The empty word has weight 0 and is excluded by n≥1.",
+      "clause": "fixed-weight-words",
+      "conclusion": "The admissible pair set is exactly the product YF_n × YF_n used by Definition 8.21.",
+      "definitions": "As in §2.1 and Definition 8.21, the rank is the sum of the digits. List membership constrains each digit independently to 1 or 2.",
+      "dependencies": "Mathlib lists use natural entries, List.sum computes rank, and the target applies the same predicate to each index.",
+      "hypotheses": "The two words must have a common positive weight. No finite cap or further alphabet conditions occur.",
+      "nonvacuity": "At n=2 both [2] and [1,1] meet the same weight guard while their lengths differ.",
+      "quantifiers": "The claim universally quantifies over each natural n with 1 ≤ n and over both row and column lists satisfying YF n.",
+      "scope_and_credit": "Petrov and Scott define the Young–Fibonacci word carrier in §2.1 and use each fixed rank for the square matrix on p. 47.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A single row of length a yields a copies of 1. Each valid run can have length zero, including both ends.",
+      "clause": "ribbon-inverse",
+      "conclusion": "Fib reconstructs the original word from the row lengths. The inserted 2s exactly supply the offsets subtracted from the rows.",
+      "definitions": "For r≥2 rows the two ends lose one and each interior row loses two to recover the runs of 1. There is one intervening 2 per pair of successive rows.",
+      "dependencies": "List.replicate and flatMap realize the runs. The zero-based j selects the next row and j+2 tests whether it is the last one.",
+      "hypotheses": "For positive compositions, the A and B outputs have positive ends and all interior parts at least two. Thus the relevant Nat subtractions have sufficient inputs.",
+      "nonvacuity": "The ribbon with rows (1,2,2) is 221, with a final 1 run of length one. Rows (1,2,1) give 22.",
+      "quantifiers": "Definition 8.10 applies to every positive row composition with interior row lengths at least two.",
+      "scope_and_credit": "The ribbon inverse is Petrov and Scott's Definition 8.10, pp. 42–43. It preserves the sum of the input row lengths.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The explicit m=3 case retains κ₃ in the first coordinate of B. The weight drop starts at m=5, since the general case sums only through κ_{2p−1}.",
+      "clause": "printed-split",
+      "conclusion": "A has weight n. B has weight n for m even or m≤3, and weight n−κ_{2p+1} for odd m≥5: the constant contributions 1−p and p−1 cancel.",
+      "definitions": "Both maps are identity for m≤2 and give the two explicit length-three pairs in Definition 8.12. For m≥4, A groups adjacent even-odd parts and B uses p odd-indexed terms in its first row.",
+      "dependencies": "Definition 8.12 on p. 43 supplies the three branches. Definition 8.10 converts row sum into word weight, and the YF guard then excludes the smaller-weight column.",
+      "hypotheses": "The parts are positive. For m≥4 the sum of p odd-indexed parts is at least p, so Nat subtraction implements 1−p plus that sum without truncation.",
+      "nonvacuity": "For κ=(1,1,1,1,1), the literal outputs (1,2,2) and (1,2,1) yield 221 and 22. Adding κ₅ to B's first coordinate gives (2,2,1) and the column word 122 of Figure 8.",
+      "quantifiers": "For any Composition n with n≥1 the length m determines p=⌊m/2⌋. All displayed coordinates are used in their respective length branches.",
+      "scope_and_credit": "The printed-split title and assumptions expressly select the displayed upper summation bound. The paper's weight requirement in Definitions 8.12–8.13 and Figure 8 motivate adding the omitted part to B's first row, a separate scope.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At the first position Gamma is empty. A singleton or opener makes no contribution to positive g, while a closing arc is still active at its right endpoint.",
+      "clause": "partition-arcs-and-statistics",
+      "conclusion": "ell counts active-set sizes and g counts predecessor ranks on closers and transients, exactly the two statistics of Eq. (8.1).",
+      "definitions": "Finpartition of univ covers all blocks. Arc encodes consecutive elements of one block, IsNoncrossing forbids interleaved endpoints, and Gamma keeps active left endpoints for a<i≤b.",
+      "dependencies": "Adding one to Fin n labels preserves all endpoint inequalities. For noncrossing partitions the last active endpoint is the predecessor when there is one, as in Remark 8.1.",
+      "hypotheses": "Every position with a predecessor has exactly one such predecessor in Gamma. Counting active endpoints a≤b for predecessor b gives the one-based increasing rank.",
+      "nonvacuity": "For blocks {1,3} and {2}, the active level sizes are 0,1,1 and the closer at 3 has predecessor rank 1. This gives ell₀=1, ell₁=2 and g₁=1.",
+      "quantifiers": "For each set partition of the n labelled positions and each position i, the activity and rank are computed using the full partition.",
+      "scope_and_credit": "These are Petrov and Scott's §8.1 definitions and Eq. (8.1), pp. 38–39. The noncrossing condition enters the count of multiplicities.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For the all-singleton partition peak=0, ell₀=n and g₀=0, yielding z=(n). For the single two-element block, peak=1 and ell₁=g₁=1, so the final zero is dropped.",
+      "clause": "composition-and-multiplicity",
+      "conclusion": "The list equals Definition 8.16, and the filtered cardinality equals the integer multiplicity in Corollary 8.20.",
+      "definitions": "peak takes the maximum level and z starts at ell₀, followed by g_j and ell_j−g_j for j=1,…,peak. It drops the final entry exactly when ell_peak=g_peak.",
+      "dependencies": "Finset.univ enumerates finite partitions once each. Function values at partitions outside NC(n) do not affect the cardinality.",
+      "hypotheses": "For noncrossing partitions Remark 8.1 and Lemma 8.4 give ell_j≥g_j, with strictly positive intermediate differences and every g_j positive for 1≤j≤peak.",
+      "nonvacuity": "Blocks {1,5},{2,4},{3} give level sizes 0,1,2,2,1 and one closer at each positive level. Their z=(1,1,1,1,1) has a positive final entry.",
+      "quantifiers": "For every n≥1 and positive composition κ of n, the count runs over all set partitions of the n positions, filtered by noncrossing and z=κ.",
+      "scope_and_credit": "Definition 8.16 on p. 44 and Corollary 8.20 on p. 46 provide the count. Proposition 8.18 establishes positivity for each composition and is unnecessary for the support implication.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "One-row outputs come from the one-part composition. For m≥5 odd there is no matching common-weight column. For n=5 a row word 221 and column word 122 require the excluded length-five case.",
+      "clause": "matrix-entry",
+      "conclusion": "Thus the matching composition is unique when it exists, in accordance with the injectivity used in Definition 8.21. With no match the value is zero.",
+      "definitions": "Classical.choose takes a matching composition when one exists. Fib is invertible on these row lists. Their first A row and paired interior A and B rows recover κ₁ and the interior source parts.",
+      "dependencies": "The uniqueness argument uses the row-list inverse and positive parts. The zero or counted branch is exactly the finite-count definition on p. 47.",
+      "hypotheses": "The last B row is κ_{2p}; the last A minus last B row recovers the extra final part if positive, distinguishing even from odd length. For p=1 this also works across the length-two and length-three formulas.",
+      "nonvacuity": "At n=2 the composition (1,1) gives row and column 2 and receives the nonzero count of the single two-element block.",
+      "quantifiers": "Each matrix entry for a fixed n is indexed by two words in YF_n and considers exactly the positive compositions of that same n.",
+      "scope_and_credit": "This instantiates Definition 8.21 for the printed split on common-weight indices. The Catalan total and support cardinality adjoining Figure 8 concern the weight-preserving reading and are outside the frozen target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The diagonal has no strict lex hypothesis. At n=1 there are no below-diagonal entries, while at n=2 the pair row 11 and column 2 is below the diagonal.",
+      "clause": "upper-triangularity",
+      "conclusion": "If the column precedes the row, matrixEntry n u v is zero. Prefix dominance on a nonzero entry would otherwise fail at that first differing digit.",
+      "definitions": "In descending lexicographic order the column v precedes row u exactly when the first differing digit satisfies v_i>u_i. Lean writes the relation with arguments v,u and b<a.",
+      "dependencies": "List.Lex with reversed digit comparison implements Figure 8's index ordering. The upstream theorem obtains the vanishing clause from its dominance result.",
+      "hypotheses": "Equal positive weight and positive digits rule out either valid word being a proper prefix of the other. The lexicographic comparison therefore reduces to the first differing digit.",
+      "nonvacuity": "In Figure 8, 221 precedes 212, which precedes 2111. This agrees with the strict 2-before-1 order of the Lean relation.",
+      "quantifiers": "The first conjunct applies at every positive weight and to every matrix index pair, so it tests all entries strictly below the diagonal.",
+      "scope_and_credit": "This is the first sentence of Petrov and Scott's Conjecture 8.22 on p. 47. Figure 8 specifies the index order used for both rows and columns.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty prefix would give equality and is excluded by the paper's lower bound. The minimum of the two word lengths is included as a tested value of k.",
+      "clause": "prefix-dominance",
+      "conclusion": "Every common nonempty prefix of the row word has weight at least the corresponding prefix of the column word, matching u⪰v.",
+      "definitions": "List.take k and List.sum give the digit sums of the first k positions. The Lean inequality puts the column sum on the smaller side.",
+      "dependencies": "The source cites Okada for the order before Conjecture 8.22. The pinned proof compares reversed two-counts and uses equal hike and weight to transfer the comparison to forward prefixes.",
+      "hypotheses": "The only entry-specific assumption is nonzero multiplicity at the given pair. Both words already satisfy YF n through the outer quantifiers.",
+      "nonvacuity": "At weight three, κ=(1,1,1) gives u=21 and v=12 with N_{u,v}>0. The prefix sums compare as 2≥1 and 3=3.",
+      "quantifiers": "The second conjunct ranges over every k with 1≤k≤min of the two word lengths for every nonzero matrix entry.",
+      "scope_and_credit": "The second sentence of Conjecture 8.22 makes dominance a necessary condition for support. Problem 8.23 separately asks for an explicit count and an exact vanishing criterion.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A one-row ribbon has hike zero. For length two or three of κ both split words have one 2 even if its position differs.",
+      "clause": "equal-total-hike",
+      "conclusion": "Fib inserts one digit 2 for each row after the first, so matching row and column words have the same total hike.",
+      "definitions": "The h in Conjecture 8.22 counts digit 2 occurrences. The frozen hike definition uses List.count 2 and its target conjunct compares the totals.",
+      "dependencies": "Definition 8.10 identifies the row count minus one with the number of vertical steps. Upstream fib_hike and split_length implement the same argument.",
+      "hypotheses": "The matrix hypothesis gives a matching composition. Both A and B have the same number of rows, including the identity cases.",
+      "nonvacuity": "The nonzero pair (21,12) at n=3 has a 2 in a different position in each word, and both total hikes equal one.",
+      "quantifiers": "At every positive weight, hike equality applies to all pairs from YF_n with nonzero matrix entry.",
+      "scope_and_credit": "The final clause of Petrov and Scott's p. 47 conjecture is included along with prefix dominance, with TrureTuring credited for the fixed Lean proof.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "6c4cbc6a777edd4871f6cb0838e729b2a1a56e5cfc7e9208222636546b1d4827",
+  "repository": "lean4human/L4H-20261209-062401-1EF0-PetrovScottFibonacciMultiplicityDominance",
+  "reviewer_operation": "site-review-7HSB_2UfsZdwefjyvlKEipgPRfYE_8jWl5cG6EIAnp8",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen title and assumptions specify the printed-formula reading of arXiv:2412.21126v2. At p. 47 Conjecture 8.22 includes upper triangularity and the two implications on nonzero support. Definition 8.21 fixes positive common weight and Figure 8 fixes descending lexicographic order. The rows above account for the entire chain from arcs, ranks, and the composition statistic to the count, split words, and exact common-weight entry, and cover all three conclusions. Definition 8.12 on p. 43 has an upper summation bound of p in B's first row, so for m=2p+1≥5 its written formula drops κ_{2p+1} from the total weight. At weight 5 the literal split of (1,1,1,1,1) is (221,22) while Figure 8's nonzero (221,122) uses the weight-preserving completion of the first B row. The fixed credit and the local proof apply to the expressly scoped printed matrix, with the Figure 8 ordering used for its indices. The alternate weight-preserving matrix, its stated support cardinality and Catalan total, and both requests in Problem 8.23 fall outside this registration.",
+  "source_digest": "a41f045e840656277b22555c43482dcb33e1e79cf8ddbbe120bd121e4b4385e4",
+  "target_id": "proposition"
+}
