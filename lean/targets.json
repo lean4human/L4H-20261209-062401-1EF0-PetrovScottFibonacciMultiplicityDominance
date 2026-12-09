@@ -24,6 +24,30 @@
           "value": "这一猜想在任意权重下，将可能的非零 Stieltjes 矩重数限制在满足斐波那契词支配关系且字母 2 个数相同的位置上。"
         }
       },
+      "review": {
+        "boundary_cases": "The n=1 matrix has a single entry. A one-row ribbon yields an all-ones word. The explicit m=3 split preserves weight, and odd lengths m≥5 lose the final part from B.",
+        "correspondence": {
+          "conclusion": "The fixed-weight matrix is upper triangular with indices in descending lexicographic order. Each nonzero entry has row prefix sums at least the column prefix sums and equal total counts of 2.",
+          "correspondence": "The fixed README, bilingual publication, and Target.lean agree on the source scope. Fin n shifts labels by one, positive composition parts implement the displayed split arithmetic, and List.take yields each common prefix.",
+          "definitions": "Eq. (8.1), Definitions 8.10, 8.12–8.13, 8.16 and 8.21, and Corollary 8.20 give the rank statistics, split words, composition from a partition, and integer matrix entry.",
+          "hypotheses": "The domain is every positive n and two {1,2}-words of weight n. The support condition is N_{u,v} nonzero and the matrix uses the split printed in Definition 8.12.",
+          "reviewer": "site-review-7HSB_2UfsZdwefjyvlKEipgPRfYE_8jWl5cG6EIAnp8",
+          "scope": "The title and assumptions limit the registration to the literal printed formula with both indices of weight n. The omitted odd-length term in B is needed to preserve weight in the Figure 8 matrix. Its all-rank formalization and Problem 8.23 are separate.",
+          "source_statement": "Leonid Petrov and Jeanne Scott, arXiv:2412.21126v2 dated 14 August 2025, Conjecture 8.22 and Definition 8.21 on p. 47, with the printed split in Definition 8.12 on p. 43."
+        },
+        "dependencies": "Mathlib Composition and Finpartition supply finite objects. The exact target and adapter were compiled with the TrureTuring declaration result and its dependencies at the pinned commit.",
+        "domains": "Finite words over digits 1 and 2, positive integer ranks and composition parts, and set partitions of n positions ordered from left to right.",
+        "evidence": {
+          "audit_sha256": "06c9bb1bad651744111b1f7579186ec7d0ede4335bd11e60ebaf56295157e7b5",
+          "owner_pull_request": 1,
+          "proposal_sha256": "6c4cbc6a777edd4871f6cb0838e729b2a1a56e5cfc7e9208222636546b1d4827"
+        },
+        "nonvacuity": "The partition with block {1,3} and singleton {2} realizes κ=(1,1,1), giving the supported off-diagonal pair u=21 and v=12 of weight 3.",
+        "preparer": "site-publication-7705043d3d8f41647dcaa0b280bfeea735bccff1",
+        "reviewer": "site-review-7HSB_2UfsZdwefjyvlKEipgPRfYE_8jWl5cG6EIAnp8",
+        "source_sha256": "a41f045e840656277b22555c43482dcb33e1e79cf8ddbbe120bd121e4b4385e4",
+        "target_digest": "a2eaef6ecdeed6fd2522e2f949515faf573c6e034dbb80e4dbf1d523b444c479"
+      },
       "source": {
         "authors": [
           "Leonid Petrov",
@@ -35,7 +59,7 @@
         "revision": "7705043d3d8f41647dcaa0b280bfeea735bccff1",
         "sha256": "a41f045e840656277b22555c43482dcb33e1e79cf8ddbbe120bd121e4b4385e4"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "a2eaef6ecdeed6fd2522e2f949515faf573c6e034dbb80e4dbf1d523b444c479"
     }
   }
